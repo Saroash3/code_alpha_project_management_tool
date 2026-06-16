@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BoardFlow — Board</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="blob-purple"></div>
+  <div class="page">
+    <div id="navbarSlot"></div>
+
+    <div class="container">
+      <a href="/dashboard.html" class="back-link">← All projects</a>
+
+      <div class="board-head">
+        <div class="titles">
+          <h1 id="projectName">Loading…</h1>
+        </div>
+        <div class="board-toolbar">
+          <div class="avatar-stack" id="memberAvatars"></div>
+          <button class="btn btn-ghost btn-sm" id="addMemberBtn">+ Invite</button>
+          <button class="btn btn-danger btn-sm hidden" id="deleteProjectBtn">Delete project</button>
+        </div>
+      </div>
+
+      <div class="columns" id="columns">
+        <div class="column" data-status="todo">
+          <div class="column-head">
+            <span class="col-title"><span class="col-dot" style="background:#4f7cff"></span> To Do</span>
+            <span class="col-count" id="count-todo">0</span>
+          </div>
+          <div class="task-list" id="list-todo"></div>
+          <button class="add-task-btn" data-status="todo">+ Add task</button>
+        </div>
+        <div class="column" data-status="in-progress">
+          <div class="column-head">
+            <span class="col-title"><span class="col-dot" style="background:#d4ff3f"></span> In Progress</span>
+            <span class="col-count" id="count-in-progress">0</span>
+          </div>
+          <div class="task-list" id="list-in-progress"></div>
+          <button class="add-task-btn" data-status="in-progress">+ Add task</button>
+        </div>
+        <div class="column" data-status="done">
+          <div class="column-head">
+            <span class="col-title"><span class="col-dot" style="background:#34d399"></span> Done</span>
+            <span class="col-count" id="count-done">0</span>
+          </div>
+          <div class="task-list" id="list-done"></div>
+          <button class="add-task-btn" data-status="done">+ Add task</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Member Modal -->
+  <div class="modal-overlay hidden" id="memberModalOverlay">
+    <div class="glass-card modal">
+      <div class="modal-head">
+        <h2>Invite a member</h2>
+        <button class="modal-close" data-close="memberModalOverlay">✕</button>
+      </div>
+      <form id="memberForm">
+        <div class="field">
+          <label for="memberEmail">Email address</label>
+          <input type="email" id="memberEmail" placeholder="teammate@example.com" required />
+        </div>
+        <p class="error-text" id="memberError"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="memberModalOverlay">Cancel</button>
+          <button type="submit" class="btn btn-accent">Add to project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Task Modal -->
+  <div class="modal-overlay hidden" id="taskModalOverlay">
+    <div class="glass-card modal">
+      <div class="modal-head">
+        <h2 id="taskModalTitle">New task</h2>
+        <button class="modal-close" data-close="taskModalOverlay">✕</button>
+      </div>
+      <form id="taskForm">
+        <div class="field">
+          <label for="taskTitle">Title</label>
+          <input type="text" id="taskTitle" placeholder="Design the landing page" required />
+        </div>
+        <div class="field">
+          <label for="taskDescription">Description</label>
+          <textarea id="taskDescription" placeholder="Add more detail…"></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="taskAssignee">Assignee</label>
+            <select id="taskAssignee">
+              <option value="">Unassigned</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="taskDueDate">Due date</label>
+          <input type="date" id="taskDueDate" />
+        </div>
+        <p class="error-text" id="taskError"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="taskModalOverlay">Cancel</button>
+          <button type="submit" class="btn btn-accent" id="saveTaskBtn">Create task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Task Detail Modal -->
+  <div class="modal-overlay hidden" id="taskDetailOverlay">
+    <div class="glass-card modal modal-lg">
+      <div class="modal-head">
+        <h2 id="detailTitle">Task</h2>
+        <button class="modal-close" data-close="taskDetailOverlay">✕</button>
+      </div>
+
+      <div class="task-detail-meta">
+        <select id="detailStatus" class="btn btn-ghost btn-sm">
+          <option value="todo">To Do</option>
+          <option value="in-progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+        <select id="detailPriority" class="btn btn-ghost btn-sm">
+          <option value="low">Low priority</option>
+          <option value="medium">Medium priority</option>
+          <option value="high">High priority</option>
+        </select>
+        <select id="detailAssignee" class="btn btn-ghost btn-sm">
+          <option value="">Unassigned</option>
+        </select>
+        <input type="date" id="detailDueDate" class="btn btn-ghost btn-sm" />
+      </div>
+
+      <div class="task-detail-section">
+        <h4>Description</h4>
+        <textarea id="detailDescription" placeholder="No description"></textarea>
+      </div>
+
+      <div class="task-detail-section">
+        <h4>Comments</h4>
+        <div id="commentList"></div>
+        <form class="comment-form" id="commentForm">
+          <textarea id="commentText" rows="1" placeholder="Write a comment…" required></textarea>
+          <button type="submit" class="btn btn-accent btn-sm">Send</button>
+        </form>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger" id="deleteTaskBtn">Delete task</button>
+        <button type="button" class="btn btn-accent" id="saveDetailBtn">Save changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/socket.js"></script>
+  <script src="js/board.js"></script>
+</body>
+</html>

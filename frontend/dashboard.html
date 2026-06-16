@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BoardFlow — Your projects</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="blob-purple"></div>
+  <div class="page">
+    <div id="navbarSlot"></div>
+
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <h1>Your projects</h1>
+          <p>Create a board, invite your team, and start shipping.</p>
+        </div>
+        <button class="btn btn-accent" id="newProjectBtn">+ New project</button>
+      </div>
+
+      <div class="projects-grid" id="projectsGrid">
+        <div class="center-loading"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Project Modal -->
+  <div class="modal-overlay hidden" id="projectModalOverlay">
+    <div class="glass-card modal">
+      <div class="modal-head">
+        <h2>New project</h2>
+        <button class="modal-close" id="closeProjectModal">✕</button>
+      </div>
+      <form id="projectForm">
+        <div class="field">
+          <label for="projectName">Project name</label>
+          <input type="text" id="projectName" placeholder="Website Redesign" required />
+        </div>
+        <div class="field">
+          <label for="projectDescription">Description</label>
+          <textarea id="projectDescription" placeholder="What is this project about?"></textarea>
+        </div>
+        <p class="error-text" id="projectError"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelProjectBtn">Cancel</button>
+          <button type="submit" class="btn btn-accent" id="saveProjectBtn">Create project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/socket.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
