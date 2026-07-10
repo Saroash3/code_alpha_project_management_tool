@@ -21,6 +21,7 @@
         <div class="board-toolbar">
           <div class="avatar-stack" id="memberAvatars"></div>
           <button class="btn btn-ghost btn-sm" id="addMemberBtn">+ Invite</button>
+          <button class="btn btn-ghost btn-sm hidden" id="editProjectBtn">Edit project</button>
           <button class="btn btn-danger btn-sm hidden" id="deleteProjectBtn">Delete project</button>
         </div>
       </div>
@@ -51,6 +52,35 @@
           <button class="add-task-btn" data-status="done">+ Add task</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Edit Project Modal -->
+  <div class="modal-overlay hidden" id="editProjectModalOverlay">
+    <div class="glass-card modal">
+      <div class="modal-head">
+        <h2>Edit project</h2>
+        <button class="modal-close" data-close="editProjectModalOverlay">✕</button>
+      </div>
+      <form id="editProjectForm">
+        <div class="field">
+          <label for="editProjectName">Project name</label>
+          <input type="text" id="editProjectName" required />
+        </div>
+        <div class="field">
+          <label for="editProjectDescription">Description</label>
+          <textarea id="editProjectDescription"></textarea>
+        </div>
+        <div class="field">
+          <label for="editProjectImageInput">Cover image (optional)</label>
+          <input type="file" id="editProjectImageInput" accept="image/*" />
+        </div>
+        <p class="error-text" id="editProjectError"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="editProjectModalOverlay">Cancel</button>
+          <button type="submit" class="btn btn-accent">Save changes</button>
+        </div>
+      </form>
     </div>
   </div>
 

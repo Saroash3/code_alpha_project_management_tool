@@ -3,41 +3,155 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BoardFlow — Log in</title>
+  <title>BoardFlow — Ship projects without the chaos</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div class="blob-purple"></div>
   <div class="page">
-    <nav class="navbar">
+
+    <nav class="marketing-nav">
       <a class="brand" href="/index.html"><span class="dot"></span> BoardFlow</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">☰</button>
+      <div class="marketing-links" id="marketingLinks">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-sm" href="/login.html">Login</a>
+        <a class="btn btn-accent btn-sm" href="/register.html">Get started →</a>
+      </div>
     </nav>
 
-    <div class="auth-wrap">
-      <div class="glass-card auth-card">
-        <h1>Welcome back</h1>
-        <p class="sub">Log in to keep your projects moving.</p>
-
-        <form id="loginForm">
-          <div class="field">
-            <label for="email">Email</label>
-            <input type="email" id="email" placeholder="you@example.com" required autocomplete="email" />
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <span class="tag">Real-time project boards</span>
+          <h1>Ship Projects.<br />Zero Chaos.<br />Guaranteed.</h1>
+          <p class="hero-sub">
+            Boards, tasks, comments and notifications that stay in sync across your whole team —
+            live. Create a project, invite your people, and watch work move.
+          </p>
+          <div class="hero-cta-row">
+            <a class="btn btn-accent" href="/register.html">Get started free →</a>
+            <a class="btn btn-ghost" href="/login.html">Log in</a>
           </div>
-          <div class="field">
-            <label for="password">Password</label>
-            <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password" />
-          </div>
-          <p class="error-text" id="errorText"></p>
-          <button type="submit" class="btn btn-accent" style="width:100%" id="submitBtn">Log in</button>
-        </form>
+        </div>
 
-        <p class="switch">Don't have an account? <a href="/register.html">Sign up</a></p>
+        <div class="hero-visual">
+          <div class="glass-card hero-board-mock">
+            <div class="mock-col">
+              <span class="mock-dot" style="background:#4f7cff"></span>
+              <div class="mock-card"></div>
+              <div class="mock-card short"></div>
+            </div>
+            <div class="mock-col">
+              <span class="mock-dot" style="background:#d4ff3f"></span>
+              <div class="mock-card"></div>
+            </div>
+            <div class="mock-col">
+              <span class="mock-dot" style="background:#34d399"></span>
+              <div class="mock-card short"></div>
+              <div class="mock-card"></div>
+            </div>
+          </div>
+
+          <div class="glass-card hero-badge-float badge-1">
+            <strong>3.2×</strong>
+            <span>Faster task turnaround</span>
+          </div>
+          <div class="glass-card hero-badge-float badge-2">
+            <strong>Live</strong>
+            <span>Updates across every teammate</span>
+          </div>
+          <div class="glass-card hero-badge-float badge-3">
+            <strong>0</strong>
+            <span>Missed handoffs</span>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <section class="container">
+      <div class="glass-card trust-strip">
+        <p>"We replaced three tools with one BoardFlow board and stopped losing track of who owns what."</p>
+        <span class="trust-author">— A team that ships on time now</span>
+      </div>
+    </section>
+
+    <section class="container" id="features">
+      <div class="section-head">
+        <span class="tag">Features</span>
+        <h2>Everything a team needs. Nothing it doesn't.</h2>
+      </div>
+      <div class="feature-grid">
+        <div class="glass-card feature-card">
+          <span class="feature-icon">🗂️</span>
+          <h3>Boards &amp; drag-and-drop</h3>
+          <p>Move tasks between To Do, In Progress and Done with a drag — status updates for everyone instantly.</p>
+        </div>
+        <div class="glass-card feature-card">
+          <span class="feature-icon">⚡</span>
+          <h3>Real-time collaboration</h3>
+          <p>Every board is live over Socket.IO. Teammates see task moves, new members and edits the moment they happen.</p>
+        </div>
+        <div class="glass-card feature-card">
+          <span class="feature-icon">🔔</span>
+          <h3>Smart notifications</h3>
+          <p>Get pinged when you're assigned a task, mentioned in a comment, or added to a project — never dig for updates.</p>
+        </div>
+        <div class="glass-card feature-card">
+          <span class="feature-icon">💬</span>
+          <h3>Comments &amp; context</h3>
+          <p>Keep the discussion next to the work. Every task has its own thread so decisions don't get lost in chat.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" id="how-it-works">
+      <div class="section-head">
+        <span class="tag">Getting started is easy</span>
+        <h2>Live in under a minute</h2>
+      </div>
+      <div class="steps-row">
+        <div class="glass-card step-card">
+          <span class="step-num">1</span>
+          <h3>Create a project</h3>
+          <p>Name it, describe it, done. Your board is ready with To Do, In Progress and Done columns.</p>
+        </div>
+        <div class="glass-card step-card">
+          <span class="step-num">2</span>
+          <h3>Invite your team</h3>
+          <p>Add teammates by email. They'll see the board update the second they join.</p>
+        </div>
+        <div class="glass-card step-card">
+          <span class="step-num">3</span>
+          <h3>Ship the work</h3>
+          <p>Assign tasks, set priorities and due dates, and drag cards to Done as work wraps up.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" id="faq">
+      <div class="glass-card cta-banner">
+        <div>
+          <h2>Ready to stop losing track of work?</h2>
+          <p>Create your first board free — no credit card required.</p>
+        </div>
+        <a class="btn btn-accent" href="/register.html">Get started free →</a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="brand" href="/index.html"><span class="dot"></span> BoardFlow</a>
+        <p>© 2026 BoardFlow. Built for teams that ship.</p>
+      </div>
+    </footer>
   </div>
 
   <script src="js/api.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/login.js"></script>
+  <script src="js/home.js"></script>
 </body>
 </html>

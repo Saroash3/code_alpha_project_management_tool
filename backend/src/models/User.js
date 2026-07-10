@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true },
     avatarColor: { type: String, default: '#d4ff3f' },
+    avatar: { type: String, default: '' },
   },
   { timestamps: true }
 );
@@ -28,6 +29,7 @@ userSchema.methods.toPublicJSON = function toPublicJSON() {
     name: this.name,
     email: this.email,
     avatarColor: this.avatarColor,
+    avatar: this.avatar,
   };
 };
 

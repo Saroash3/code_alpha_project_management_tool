@@ -30,6 +30,12 @@ const projectNameEl = document.getElementById('projectName');
 const memberAvatarsEl = document.getElementById('memberAvatars');
 const addMemberBtn = document.getElementById('addMemberBtn');
 const deleteProjectBtn = document.getElementById('deleteProjectBtn');
+const editProjectBtn = document.getElementById('editProjectBtn');
+
+const editProjectModalOverlay = document.getElementById('editProjectModalOverlay');
+const editProjectForm = document.getElementById('editProjectForm');
+const editProjectError = document.getElementById('editProjectError');
+const editProjectImageInput = document.getElementById('editProjectImageInput');
 
 const memberModalOverlay = document.getElementById('memberModalOverlay');
 const memberForm = document.getElementById('memberForm');
@@ -87,15 +93,13 @@ function renderProjectHead() {
 
   const members = [project.owner, ...project.members];
   memberAvatarsEl.innerHTML = members
-    .map(
-      (m) =>
-        `<span class="avatar" style="background:${m.avatarColor || colorFor(m._id || m.id)}" title="${escapeHtml(m.name)}">${initials(m.name)}</span>`
-    )
+    .map((m) => avatarHtml({ ...m, avatarColor: m.avatarColor || colorFor(m._id || m.id) }, 30))
     .join('');
 
   const user = getUser();
   const isOwner = project.owner._id === user.id;
   addMemberBtn.classList.toggle('hidden', !isOwner);
+  editProjectBtn.classList.toggle('hidden', !isOwner);
   deleteProjectBtn.classList.toggle('hidden', !isOwner);
 }
 
@@ -131,6 +135,38 @@ memberForm.addEventListener('submit', async (e) => {
   }
 });
 
+editProjectBtn.addEventListener('click', () => {
+  editProjectError.textContent = '';
+  editProjectForm.reset();
+  document.getElementById('editProjectName').value = state.project.name;
+  document.getElementById('editProjectDescription').value = state.project.description || '';
+  editProjectModalOverlay.classList.remove('hidden');
+});
+
+editProjectForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  editProjectError.textContent = '';
+  try {
+    const name = document.getElementById('editProjectName').value.trim();
+    const description = document.getElementById('editProjectDescription').value.trim();
+    const { project } = await apiRequest(`/projects/${projectId}`, { method: 'PUT', body: { name, description } });
+
+    const imageFile = editProjectImageInput.files[0];
+    if (imageFile) {
+      const formData = new FormData();
+      formData.append('image', imageFile);
+      await apiUpload(`/projects/${projectId}/image`, formData);
+    }
+
+    state.project = { ...state.project, name: project.name, description: project.description };
+    renderProjectHead();
+    editProjectModalOverlay.classList.add('hidden');
+    showToast('Project updated');
+  } catch (err) {
+    editProjectError.textContent = err.message;
+  }
+});
+
 deleteProjectBtn.addEventListener('click', async () => {
   if (!confirm('Delete this project and all of its tasks? This cannot be undone.')) return;
   try {
@@ -148,7 +184,7 @@ function priorityLabel(p) {
 
 function renderTaskCard(task) {
   const assigneeChip = task.assignee
-    ? `<span class="avatar" style="width:24px;height:24px;font-size:10px;background:${task.assignee.avatarColor || colorFor(task.assignee._id)}" title="${escapeHtml(task.assignee.name)}">${initials(task.assignee.name)}</span>`
+    ? avatarHtml({ ...task.assignee, avatarColor: task.assignee.avatarColor || colorFor(task.assignee._id) }, 24)
     : '<span></span>';
 
   return `
@@ -299,7 +335,7 @@ function renderComments(comments) {
     .map(
       (c) => `
       <div class="comment-item">
-        <span class="avatar" style="background:${c.author.avatarColor || colorFor(c.author._id)}">${initials(c.author.name)}</span>
+        ${avatarHtml({ ...c.author, avatarColor: c.author.avatarColor || colorFor(c.author._id) }, 34)}
         <div class="comment-body">
           <div class="c-head">
             <span class="c-name">${escapeHtml(c.author.name)}</span>

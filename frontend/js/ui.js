@@ -32,6 +32,15 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
+function avatarHtml(user, size) {
+  if (!user) return '';
+  const style = size ? `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.4)}px;` : '';
+  if (user.avatar) {
+    return `<img class="avatar avatar-img" style="${style}" src="${escapeHtml(user.avatar)}" alt="${escapeHtml(user.name)}" title="${escapeHtml(user.name)}" />`;
+  }
+  return `<span class="avatar" style="${style}background:${user.avatarColor || '#d4ff3f'}" title="${escapeHtml(user.name)}">${initials(user.name)}</span>`;
+}
+
 function showToast(message) {
   let stack = document.querySelector('.toast-stack');
   if (!stack) {
@@ -50,7 +59,7 @@ function renderNavbar(active) {
   const user = getUser();
   if (!user) return '';
   return `
-    <nav class="navbar">
+    <nav class="navbar app-nav">
       <a class="brand" href="/dashboard.html"><span class="dot"></span> BoardFlow</a>
       <div class="nav-actions">
         <div class="notif-wrap">
@@ -66,10 +75,10 @@ function renderNavbar(active) {
             <div id="notifList"></div>
           </div>
         </div>
-        <div class="user-menu" title="${escapeHtml(user.email)}">
-          <span class="avatar" style="background:${user.avatarColor}">${initials(user.name)}</span>
+        <a class="user-menu" href="/profile.html" title="${escapeHtml(user.email)}">
+          ${avatarHtml(user, 30)}
           ${escapeHtml(user.name)}
-        </div>
+        </a>
         <button class="btn btn-ghost btn-sm" id="logoutBtn">Log out</button>
       </div>
     </nav>

@@ -16,22 +16,35 @@ function colorFor(id) {
 const projectsGrid = document.getElementById('projectsGrid');
 const newProjectBtn = document.getElementById('newProjectBtn');
 const projectModalOverlay = document.getElementById('projectModalOverlay');
+const projectModalTitle = document.getElementById('projectModalTitle');
 const closeProjectModal = document.getElementById('closeProjectModal');
 const cancelProjectBtn = document.getElementById('cancelProjectBtn');
 const projectForm = document.getElementById('projectForm');
 const projectError = document.getElementById('projectError');
 const saveProjectBtn = document.getElementById('saveProjectBtn');
+const projectImageInput = document.getElementById('projectImageInput');
+const statsRow = document.getElementById('statsRow');
+const activityFeed = document.getElementById('activityFeed');
 
-function openProjectModal() {
+let editingProjectId = null;
+
+function openProjectModal(project) {
   projectError.textContent = '';
   projectForm.reset();
+  editingProjectId = project ? project._id : null;
+  projectModalTitle.textContent = project ? 'Edit project' : 'New project';
+  saveProjectBtn.textContent = project ? 'Save changes' : 'Create project';
+  if (project) {
+    document.getElementById('projectName').value = project.name;
+    document.getElementById('projectDescription').value = project.description || '';
+  }
   projectModalOverlay.classList.remove('hidden');
 }
 function closeModal() {
   projectModalOverlay.classList.add('hidden');
 }
 
-newProjectBtn.addEventListener('click', openProjectModal);
+newProjectBtn.addEventListener('click', () => openProjectModal(null));
 closeProjectModal.addEventListener('click', closeModal);
 cancelProjectBtn.addEventListener('click', closeModal);
 projectModalOverlay.addEventListener('click', (e) => {
@@ -45,9 +58,24 @@ projectForm.addEventListener('submit', async (e) => {
   try {
     const name = document.getElementById('projectName').value.trim();
     const description = document.getElementById('projectDescription').value.trim();
-    await apiRequest('/projects', { method: 'POST', body: { name, description } });
+
+    let projectId = editingProjectId;
+    if (editingProjectId) {
+      await apiRequest(`/projects/${editingProjectId}`, { method: 'PUT', body: { name, description } });
+    } else {
+      const { project } = await apiRequest('/projects', { method: 'POST', body: { name, description } });
+      projectId = project._id;
+    }
+
+    const imageFile = projectImageInput.files[0];
+    if (imageFile && projectId) {
+      const formData = new FormData();
+      formData.append('image', imageFile);
+      await apiUpload(`/projects/${projectId}/image`, formData);
+    }
+
     closeModal();
-    await loadProjects();
+    await Promise.all([loadProjects(), loadStats(), loadActivity()]);
   } catch (err) {
     projectError.textContent = err.message;
   } finally {
@@ -61,17 +89,17 @@ function renderProjectCard(project) {
   const members = [project.owner, ...project.members];
   const avatars = members
     .slice(0, 4)
-    .map(
-      (m) =>
-        `<span class="avatar" style="background:${m.avatarColor || colorFor(m._id || m.id)}" title="${escapeHtml(m.name)}">${initials(m.name)}</span>`
-    )
+    .map((m) => avatarHtml({ ...m, avatarColor: m.avatarColor || colorFor(m._id || m.id) }, 30))
     .join('');
+  const cover = project.image ? `<div class="card-cover" style="background-image:url('${escapeHtml(project.image)}')"></div>` : '';
 
   return `
     <div class="glass-card project-card" data-id="${project._id}">
+      ${cover}
       <span class="glow"></span>
       <div class="meta-row">
         <span class="tag">${isOwner ? 'Owner' : 'Member'}</span>
+        ${isOwner ? '<button class="btn btn-ghost btn-icon-sm edit-project-btn" title="Edit project">✎</button>' : ''}
       </div>
       <h3>${escapeHtml(project.name)}</h3>
       <p>${escapeHtml(project.description) || 'No description yet.'}</p>
@@ -83,9 +111,12 @@ function renderProjectCard(project) {
   `;
 }
 
+let currentProjects = [];
+
 async function loadProjects() {
   try {
     const { projects } = await apiRequest('/projects');
+    currentProjects = projects;
     if (!projects.length) {
       projectsGrid.innerHTML = `
         <div class="empty-state">
@@ -101,10 +132,78 @@ async function loadProjects() {
       card.addEventListener('click', () => {
         location.href = `/board.html?id=${card.dataset.id}`;
       });
+      const editBtn = card.querySelector('.edit-project-btn');
+      if (editBtn) {
+        editBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const project = currentProjects.find((p) => p._id === card.dataset.id);
+          if (project) openProjectModal(project);
+        });
+      }
     });
   } catch (err) {
     projectsGrid.innerHTML = `<div class="empty-state"><h3>Couldn't load projects</h3><p>${escapeHtml(err.message)}</p></div>`;
   }
 }
 
+function statBadge(value, label) {
+  return `<div class="glass-card stat-badge"><strong>${value}</strong><span>${label}</span></div>`;
+}
+
+async function loadStats() {
+  try {
+    const stats = await apiRequest('/dashboard/stats');
+    statsRow.innerHTML = [
+      statBadge(stats.totalProjects, 'Projects'),
+      statBadge(stats.totalTasks, 'Total tasks'),
+      statBadge(stats.tasksByStatus.done || 0, 'Completed'),
+      statBadge(stats.overdueTasks, 'Overdue'),
+      statBadge(stats.completedThisWeek, 'Done this week'),
+    ].join('');
+  } catch (err) {
+    statsRow.innerHTML = '';
+  }
+}
+
+function activityIcon(type) {
+  switch (type) {
+    case 'project': return '📁';
+    case 'task': return '✅';
+    case 'comment': return '💬';
+    default: return '🔔';
+  }
+}
+
+async function loadActivity() {
+  try {
+    const { activity } = await apiRequest('/dashboard/activity');
+    if (!activity.length) {
+      activityFeed.innerHTML = '<div class="notif-empty">Nothing here yet.</div>';
+      return;
+    }
+    activityFeed.innerHTML = activity
+      .map(
+        (a) => `
+        <div class="activity-item" data-project="${a.projectId || ''}">
+          <span>${activityIcon(a.type)}</span>
+          <div>
+            <p>${escapeHtml(a.message)}</p>
+            <span class="n-time">${timeAgo(a.at)}</span>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+    activityFeed.querySelectorAll('.activity-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        if (item.dataset.project) location.href = `/board.html?id=${item.dataset.project}`;
+      });
+    });
+  } catch (err) {
+    activityFeed.innerHTML = '';
+  }
+}
+
 loadProjects();
+loadStats();
+loadActivity();

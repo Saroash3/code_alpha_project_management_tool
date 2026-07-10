@@ -14,6 +14,7 @@ const projectRoutes = require('./src/routes/projectRoutes');
 const { projectTasksRouter, taskRouter } = require('./src/routes/taskRoutes');
 const commentRoutes = require('./src/routes/commentRoutes');
 const notificationRoutes = require('./src/routes/notificationRoutes');
+const dashboardRoutes = require('./src/routes/dashboardRoutes');
 
 const app = express();
 const server = http.createServer(app);
@@ -31,7 +32,9 @@ app.use('/api/projects/:projectId/tasks', projectTasksRouter);
 app.use('/api/tasks', taskRouter);
 app.use('/api/tasks/:taskId/comments', commentRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api')) return next();

@@ -69,6 +69,21 @@ async function updateProject(req, res) {
   res.json({ project });
 }
 
+async function uploadImage(req, res) {
+  const project = await Project.findById(req.params.id);
+  if (!project) return res.status(404).json({ message: 'Project not found' });
+  if (project.owner.toString() !== req.user._id.toString()) {
+    return res.status(403).json({ message: 'Only the owner can update this project' });
+  }
+  if (!req.file) return res.status(400).json({ message: 'No image uploaded' });
+
+  project.image = `/uploads/projects/${req.file.filename}`;
+  await project.save();
+
+  emitToProject(project._id, 'project:updated', { projectId: project._id, name: project.name, description: project.description, image: project.image });
+  res.json({ project });
+}
+
 async function deleteProject(req, res) {
   const project = await Project.findById(req.params.id);
   if (!project) return res.status(404).json({ message: 'Project not found' });
@@ -146,4 +161,5 @@ module.exports = {
   deleteProject,
   addMember,
   removeMember,
+  uploadImage,
 };

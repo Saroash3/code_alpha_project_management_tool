@@ -43,8 +43,39 @@ async function apiRequest(path, { method = 'GET', body } = {}) {
   if (!res.ok) {
     if (res.status === 401) {
       clearSession();
-      if (!location.pathname.endsWith('index.html') && location.pathname !== '/') {
-        location.href = '/index.html';
+      if (!location.pathname.endsWith('login.html')) {
+        location.href = '/login.html';
+      }
+    }
+    throw new Error(data.message || 'Something went wrong');
+  }
+
+  return data;
+}
+
+async function apiUpload(path, formData) {
+  const headers = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: 'POST',
+    headers,
+    body: formData,
+  });
+
+  let data = {};
+  try {
+    data = await res.json();
+  } catch {
+    data = {};
+  }
+
+  if (!res.ok) {
+    if (res.status === 401) {
+      clearSession();
+      if (!location.pathname.endsWith('login.html')) {
+        location.href = '/login.html';
       }
     }
     throw new Error(data.message || 'Something went wrong');
@@ -55,7 +86,7 @@ async function apiRequest(path, { method = 'GET', body } = {}) {
 
 function requireAuthOrRedirect() {
   if (!getToken()) {
-    location.href = '/index.html';
+    location.href = '/login.html';
     return false;
   }
   return true;

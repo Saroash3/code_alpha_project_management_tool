@@ -20,17 +20,28 @@
         <button class="btn btn-accent" id="newProjectBtn">+ New project</button>
       </div>
 
-      <div class="projects-grid" id="projectsGrid">
-        <div class="center-loading"><div class="spinner"></div></div>
+      <div class="stats-row" id="statsRow"></div>
+
+      <div class="dashboard-layout">
+        <div class="projects-grid" id="projectsGrid">
+          <div class="center-loading"><div class="spinner"></div></div>
+        </div>
+
+        <aside class="glass-card activity-panel">
+          <h4>Recent activity</h4>
+          <div class="activity-feed" id="activityFeed">
+            <div class="center-loading"><div class="spinner"></div></div>
+          </div>
+        </aside>
       </div>
     </div>
   </div>
 
-  <!-- New Project Modal -->
+  <!-- New/Edit Project Modal -->
   <div class="modal-overlay hidden" id="projectModalOverlay">
     <div class="glass-card modal">
       <div class="modal-head">
-        <h2>New project</h2>
+        <h2 id="projectModalTitle">New project</h2>
         <button class="modal-close" id="closeProjectModal">✕</button>
       </div>
       <form id="projectForm">
@@ -41,6 +52,10 @@
         <div class="field">
           <label for="projectDescription">Description</label>
           <textarea id="projectDescription" placeholder="What is this project about?"></textarea>
+        </div>
+        <div class="field">
+          <label for="projectImageInput">Cover image (optional)</label>
+          <input type="file" id="projectImageInput" accept="image/*" />
         </div>
         <p class="error-text" id="projectError"></p>
         <div class="modal-actions">
